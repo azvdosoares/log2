@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Avaliação – Fundamentos de Processos Administrativos</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    user-select: none;
+}
+
+.container {
+    background: #020617;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 900px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+h2 { color: #38bdf8; }
+
+.question { font-size: 18px; margin-bottom: 20px; }
+
+button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover { background: #0ea5e9; }
+
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    background: #020617;
+    padding: 6px;
+    border-top: 1px solid #1e293b;
+}
+
+.hamburger {
+    position: fixed;
+    font-size: 30px;
+    animation: fly 1.5s linear forwards;
+}
+
+@keyframes fly {
+    from { bottom: -40px; opacity: 1; transform: translateX(0); }
+    to { bottom: 110%; opacity: 0; transform: translateX(200px); }
+}
+
+input { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 6px; border: none; }
+</style>
+</head>
+
+<body oncontextmenu="return false">
+
+<div class="container" id="inicio">
+    <h2>Identificação do Aluno</h2>
+    <input type="text" id="nome" placeholder="Nome do aluno">
+    <input type="text" id="matricula" placeholder="Matrícula">
+    <button onclick="iniciar()">Iniciar Avaliação</button>
+</div>
+
+<div class="container" id="avaliacao" style="display:none;">
+    <h2>Questão <span id="num">1</span></h2>
+    <div class="question" id="question"></div>
+    <p><strong>Tempo restante:</strong> <span id="timer">120</span> segundos</p>
+    <p><strong>ID do Aluno:</strong> <span id="alunoID"></span></p>
+    <button onclick="proxima()">Próximo</button>
+</div>
+
+<div class="container" id="final" style="display:none;"></div>
+
+<div class="footer">
+    DIREITOS RESERVADOS A JÉFFERSON AZEVEDO® — UMA MARCA AZSOS™ ENGENHARIA
+</div>
+
+<script>
+// 🔒 Bloqueios básicos
+document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.keyCode === 123) e.preventDefault();
+});
+
+// 🖥️ Questões
+let questoes = [
+"O que caracteriza a logística fragmentada dentro das organizações?",
+"É caracterizada pela atuação isolada dos setores, com pouca comunicação entre compras, estoque, transporte e vendas, gerando falta de alinhamento estratégico e operacional.",
+
+"Cite dois problemas comuns gerados pela logística fragmentada.",
+"Aumento de custos operacionais e falhas de comunicação entre setores.",
+
+"Defina logística integrada.",
+"É o modelo de gestão que conecta todos os setores da cadeia logística por meio de processos e sistemas unificados, promovendo fluxo contínuo de informações e materiais.",
+
+"Qual é o principal objetivo da logística integrada nas empresas?",
+"Reduzir custos e aumentar a eficiência operacional garantindo maior nível de serviço ao cliente.",
+
+"Quais áreas da empresa são integradas pela logística integrada?",
+"Compras, estoque, produção, transporte, vendas, financeiro e atendimento ao cliente.",
+
+"Qual o papel da tecnologia na logística integrada?",
+"Permitir a troca de informações em tempo real, automatizar processos e apoiar a tomada de decisões estratégicas.",
+
+"O que é um sistema ERP?",
+"É um sistema integrado de gestão empresarial que centraliza informações e integra os processos da empresa em uma única plataforma.",
+
+"Por que o ERP é considerado a base tecnológica da logística integrada?",
+"Porque integra dados de diferentes setores, permitindo visão global das operações e maior controle dos processos logísticos.",
+
+"Cite três vantagens do uso de um ERP nas operações logísticas.",
+"Padronização de processos, controle em tempo real e melhoria na tomada de decisões.",
+
+"Cite duas desvantagens ou desafios na implantação de um ERP.",
+"Alto custo de implantação e resistência dos colaboradores às mudanças.",
+
+"O que significa controle de estoque em tempo real dentro de um ERP?",
+"Significa que todas as entradas e saídas de produtos são registradas instantaneamente, mantendo informações atualizadas.",
+
+"O que é um WMS e qual sua principal função?",
+"É um sistema de gerenciamento de armazéns cuja principal função é controlar e otimizar as operações de armazenagem.",
+
+"Cite três objetivos principais do WMS.",
+"Aumentar a acuracidade do estoque, reduzir erros operacionais e otimizar o espaço físico.",
+
+"O que é o processo de picking dentro do WMS?",
+"É o processo de separação de produtos no estoque para atender aos pedidos dos clientes.",
+
+"Explique o conceito de endereçamento de estoque.",
+"É a organização dos produtos em locais específicos e identificados dentro do armazém para facilitar localização e controle.",
+
+"O que é TMS e qual sua função na logística?",
+"É um sistema de gerenciamento de transporte responsável por planejar, executar e controlar operações de transporte.",
+
+"Defina rastreabilidade logística.",
+"É a capacidade de acompanhar o histórico, localização e movimentação de produtos ao longo da cadeia logística.",
+
+"Qual a função do código de barras na logística?",
+"Identificar produtos de forma rápida e precisa, facilitando registro e controle.",
+
+"O que é RFID?",
+"É uma tecnologia de identificação por radiofrequência que permite rastrear produtos sem necessidade de contato visual direto.",
+
+"Cite dois benefícios do uso da tecnologia na logística integrada.",
+"Maior precisão nas informações e redução de custos operacionais.",
+
+"Explique por que a logística fragmentada tende a aumentar custos operacionais.",
+"Porque a falta de integração gera retrabalho, estoques excessivos, falhas de comunicação e desperdícios.",
+
+"Analise como a logística integrada contribui para a redução de retrabalho.",
+"A integração de informações evita duplicidade de tarefas e erros causados por dados inconsistentes.",
+
+"Diferencie logística fragmentada e logística integrada em termos de gestão.",
+"Na fragmentada os setores atuam isoladamente; na integrada há coordenação estratégica e compartilhamento de informações.",
+
+"Explique a importância da integração entre ERP, WMS e TMS.",
+"A integração permite que estoque, armazenagem e transporte funcionem de forma sincronizada, aumentando eficiência.",
+
+"Como o ERP contribui para a tomada de decisão estratégica nas empresas?",
+"Fornecendo relatórios consolidados e dados confiáveis para análise gerencial.",
+
+"Explique a relação entre MRP e controle de estoque dentro do ERP.",
+"O MRP planeja necessidades de materiais com base na demanda, garantindo níveis adequados de estoque.",
+
+"Por que a qualidade dos dados é um fator crítico na implantação de sistemas ERP e WMS?",
+"Porque decisões e controles dependem de informações corretas; dados incorretos comprometem toda a operação.",
+
+"Analise os impactos da resistência dos colaboradores na implantação de um ERP.",
+"Pode gerar falhas na utilização do sistema, baixa produtividade e atrasos na adaptação.",
+
+"Explique como o WMS melhora a acuracidade dos estoques.",
+"Por meio de registros automatizados, inventários cíclicos e controle detalhado das movimentações.",
+
+"Compare os métodos FIFO, FEFO e LIFO e indique quando cada um é mais adequado.",
+"FIFO utiliza primeiro o item mais antigo; FEFO prioriza o produto com menor validade; LIFO utiliza o item mais recente. FIFO e FEFO são indicados para alimentos e medicamentos, enquanto LIFO pode ser usado em materiais não perecíveis.",
+
+"Como o WMS contribui para a redução de erros na separação de pedidos?",
+"Direcionando o operador ao local correto e validando produtos por leitura eletrônica.",
+
+"Explique como o TMS pode reduzir custos de transporte.",
+"Otimizando rotas, consolidando cargas e controlando fretes.",
+
+"Compare o uso de código de barras e RFID na rastreabilidade logística.",
+"O código de barras exige leitura visual individual; o RFID permite leitura automática simultânea e maior alcance.",
+
+"Explique como o RFID aumenta a automação dos processos logísticos.",
+"Permite identificação automática de múltiplos itens sem intervenção manual.",
+
+"Analise o papel da IoT no monitoramento logístico em tempo real.",
+"A IoT conecta sensores e dispositivos que monitoram localização, temperatura e condições de transporte em tempo real.",
+
+"Explique a importância do Big Data e BI para a gestão logística.",
+"Permitem análise de grandes volumes de dados para identificar padrões, prever demandas e apoiar decisões estratégicas.",
+
+"Como a tecnologia contribui para o aumento do nível de serviço ao cliente?",
+"Proporcionando entregas mais rápidas, informações precisas e maior confiabilidade nos prazos.",
+
+"Relacione logística integrada, tecnologia e vantagem competitiva para as empresas.",
+"A integração tecnológica aumenta eficiência, reduz custos e melhora o atendimento, gerando diferencial competitivo.",
+
+"Defina processo tangível e intangível e dê 3 exemplos de cada.",
+"Processo tangível é aquele que envolve bens físicos como armazenagem, transporte e embalagem; processo intangível envolve serviços e informações como atendimento ao cliente, planejamento estratégico e gestão de dados."
+];
+
+// 🔧 Variáveis
+let index = 0;
+let sorteadas = [];
+let timer;
+let tempo = 120;
+let logs = [];
+let alunoID = "";
+
+// 🔁 Embaralhar
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+// ▶️ Início
+function iniciar() {
+    if (!nome.value || !matricula.value) {
+        alert("Preencha nome e matrícula.");
+        return;
+    }
+    // gera número único do aluno
+    alunoID = "ALUNO-" + Math.floor(Math.random()*900000 + 100000);
+    document.getElementById("alunoID").innerText = alunoID;
+
+    logs.push("Início: " + new Date().toLocaleString());
+    sorteadas = shuffle([...questoes]);
+    inicio.style.display = "none";
+    avaliacao.style.display = "block";
+    carregar();
+}
+
+// 📄 Questão
+function carregar() {
+    question.innerText = sorteadas[index];
+    num.innerText = index + 1;
+    document.getElementById("alunoID").innerText = alunoID;
+    tempo = 120;
+    clearInterval(timer);
+    timer = setInterval(() => {
+        tempo--;
+        document.getElementById("timer").innerText = tempo;
+        if (tempo <= 0) proxima();
+    }, 1000);
+}
+
+// 🖥️ Hambúrgueres
+function hamburgers() {
+    for (let i = 0; i < 6; i++) {
+        let h = document.createElement("div");
+        h.className = "hamburger";
+        h.innerText = "🚚 🚆✈️🚢";
+        h.style.left = Math.random() * 90 + "%";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1500);
+    }
+}
+
+// ➡️ Próxima
+function proxima() {
+    hamburgers();
+    clearInterval(timer);
+    index++;
+    if (index < sorteadas.length) carregar();
+    else finalizar();
+}
+
+// 🚨 Troca de aba
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        logs.push("Saída da aba: " + new Date().toLocaleString());
+        index = 0;
+        sorteadas = shuffle([...questoes]);
+        carregar();
+    }
+});
+
+// 🏁 Final
+function finalizar() {
+    clearInterval(timer);
+    avaliacao.style.display = "none";
+    final.style.display = "block";
+
+    final.innerHTML = `
+        <h2>Avaliação Encerrada</h2>
+        <p><strong>Aluno:</strong> ${nome.value}</p>
+        <p><strong>Matrícula:</strong> ${matricula.value}</p>
+        <p><strong>ID do Aluno:</strong> ${alunoID}</p>
+        <p><strong>Registros de acesso:</strong><br>${logs.join("<br>")}</p>
+        <p><strong>JEFINHO RECEBE O RELATÓRIO DE TODAS AS SUAS SAÍDAS DURANTE A ATIVIDADE</strong></p>
+    `;
+}
+</script>
+
+</body>
+</html>
+
+
